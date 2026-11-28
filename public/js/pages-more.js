@@ -34,6 +34,7 @@ state.pages.jobs = async function renderJobs() {
     ${subnav('jobsSub', [['jobs', 'Jobs'], ['estimates', 'Estimates'], ['crew', 'Crew & hours']], sub)}`;
   if (sub === 'estimates') return renderEstimates(el, head);
   if (sub === 'crew') return renderCrew(el, head);
+  if (state.jobSheet) return renderJobSheet(el, state.jobSheet);
   let jobs = await api('/api/jobs');
   const active = jobs.filter((j) => j.status === 'active' && j.from_invoices);
   const others = jobs.filter((j) => !j.from_invoices);
@@ -72,7 +73,8 @@ state.pages.jobs = async function renderJobs() {
   $('#jStatus').addEventListener('change', (e) => { state.jobFilter = e.target.value; renderJobs(); });
   $('[data-go-check]', el)?.addEventListener('click', () => { state.sub = 'check'; showTab('financials'); });
   $$('[data-je]', el).forEach((b) => b.addEventListener('click', (e) => { e.stopPropagation(); jobModal(jobs.find((j) => j.id === Number(b.dataset.je))); }));
-  $$('[data-job]', el).forEach((r) => r.addEventListener('click', () => jobDetail(jobs.find((j) => j.id === Number(r.dataset.job)), walt)));
+  // A job opens as its full project sheet (Download PDF / CSV there).
+  $$('[data-job]', el).forEach((r) => r.addEventListener('click', () => { state.jobSheet = Number(r.dataset.job); window.scrollTo(0, 0); renderJobSheet(el, state.jobSheet); }));
 };
 async function jobDetail(j, walt) {
   const [tx, time, inv, ests] = await Promise.all([api(`/api/transactions?job_id=${j.id}&limit=500`), api(`/api/time?job_id=${j.id}`), api('/api/invoices'), api('/api/estimates')]);
