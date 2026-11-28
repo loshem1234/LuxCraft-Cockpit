@@ -234,6 +234,8 @@ app.post('/api/jobs', wrap(async (req, res) => {
   if (!req.body.name) return res.status(400).json({ error: 'Job name is required' });
   res.json(await S.upsertJob({ ...req.body, id: undefined }));
 }));
+// Project sheet: everything about one job (Jobs → open a job → Project sheet / Download PDF).
+app.get('/api/jobs/:id/sheet', wrap(async (req, res) => res.json(await require('./jobsheet').jobSheet(req.params.id))));
 app.put('/api/jobs/:id', wrap(async (req, res) => res.json(await S.upsertJob({ ...req.body, id: Number(req.params.id) }))));
 app.delete('/api/jobs/:id', wrap(async (req, res) => { await q('DELETE FROM jobs WHERE id=$1', [req.params.id]); res.json({ ok: true }); }));
 app.get('/api/workers', wrap(async (req, res) => res.json((await q('SELECT * FROM workers ORDER BY id')).rows)));
