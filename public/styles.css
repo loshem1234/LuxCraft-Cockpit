@@ -427,3 +427,29 @@ ol.house li button { float: right; margin-left: 8px; }
 .ts-payrow:hover { color: var(--gold); }
 .ts-payrow .meta { display: block; font-size: 12px; color: var(--muted); }
 @media (max-width: 640px) { .ts-bal { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ts-bal .btn { grid-column: 1 / -1; } .ts-bal b { font-size: 17px; } }
+
+/* ---- Project sheet (Jobs → a job) ---- */
+.sheet-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.sheet-head { margin-bottom: 14px; }
+.sheet-head h2 { margin: 2px 0 6px; font-size: 26px; }
+.sheet-head .eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.sheet-head .note { margin: 2px 0; }
+.sheet-kpis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sheet-kpis .v.pos { color: var(--profit); } .sheet-kpis .v.neg { color: var(--bad); }
+.sheet-note { margin: 8px 0 14px; max-width: 900px; }
+.sheet-charts { margin-bottom: 14px; }
+.sheet-donut { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 16px; align-items: center; }
+.sheet-donut .chart-box.sm { height: 180px; }
+.sheet-donut .dot { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 8px; vertical-align: middle; }
+#tab-jobs .card { margin-bottom: 14px; }
+.chart-box.sm { height: 170px; }
+.sheet-days { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow: auto; }
+.sheet-day { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.sheet-day ul { list-style: none; margin: 6px 0; padding: 0; }
+.sheet-day li { padding: 3px 0; font-size: 14px; }
+.sheet-day li span:first-child { display: inline-block; width: 16px; color: var(--muted); }
+.sheet-day li.done span:first-child { color: var(--profit); }
+@media (max-width: 1100px) { .sheet-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .sheet-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sheet-donut { grid-template-columns: 1fr; } .sheet-donut .chart-box.sm { height: 160px; } }
+#tab-jobs .sheet-tight td, #tab-jobs .sheet-tight th { white-space: normal; }
+#tab-jobs .card table td .note { white-space: normal; }
