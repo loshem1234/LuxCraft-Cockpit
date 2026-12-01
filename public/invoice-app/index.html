@@ -274,11 +274,11 @@ dialog.pay .foot .sp{flex:1}
         <div class="kpi"><span>Paid</span><b id="kPaid">$0.00</b></div>
       </div>
       <span class="sp"></span>
-      <label style="min-width:240px">Search<input id="search" placeholder="Client, project or invoice no."></label>
+      <label style="min-width:240px">Search<input id="search" placeholder="Lot, client, project or invoice no."></label>
     </div>
     <div class="tablewrap">
       <table>
-        <thead><tr><th>Invoice</th><th>Client &amp; project</th><th>Draw</th><th class="r">Amount due</th><th>Status</th><th class="r">Actions</th></tr></thead>
+        <thead><tr><th>Invoice</th><th>Lot</th><th>Client &amp; project</th><th>Draw</th><th class="r">Amount due</th><th>Status</th><th class="r">Actions</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
       <div class="empty" id="emptyList" hidden><b>No saved invoices yet</b>Every invoice you save is kept here so you can reopen it, download it again, or bill the next draw.</div>
@@ -910,7 +910,9 @@ $("payUnmark").addEventListener("click", ()=>{
 function renderList(){
   const q = $("search").value.trim().toLowerCase();
   const all = store.invoices;
-  const list = all.filter(r=>!q || [r.st.invNo,r.st.client.name,r.st.project].join(" ").toLowerCase().includes(q));
+  // Lot number from the job site (or project): "Lot 261" → 261. Searching "261" or "lot 261" finds it.
+  const lotOf = s => (window.LCProjects && LCProjects.lotOf(s)) || "";
+  const list = all.filter(r=>!q || [r.st.invNo,r.st.client.name,r.st.project,r.st.site1,r.st.site2,lotOf(r.st)?"lot "+lotOf(r.st):""].join(" ").toLowerCase().includes(q));
   $("kCount").textContent = all.length;
   $("kOut").textContent = money(all.filter(r=>r.status!=="paid").reduce((a,r)=>a+num(r.total),0));
   $("kPaid").textContent = money(all.filter(r=>r.status==="paid").reduce((a,r)=>a+num(r.total),0));
@@ -920,6 +922,7 @@ function renderList(){
     const canNext = ci < s.draws.length-1;
     return `<tr data-id="${r.id}">
       <td><b class="num">${esc(s.invNo)}</b><span class="sub">${esc(fmtDate(s.invDate))}</span></td>
+      <td>${lotOf(s) ? `<b class="num">${esc(lotOf(s).toUpperCase())}</b>` : `<span class="sub" style="margin:0">${esc(s.site1||"—")}</span>`}</td>
       <td>${esc(s.client.name)}<span class="sub">${esc(s.project||s.client.a1||"")}</span></td>
       <td>#${ci+1} of ${s.draws.length}</td>
       <td class="r num">${money(num(r.total))}</td>
@@ -931,7 +934,7 @@ function renderList(){
         <button type="button" class="btn small danger" data-act="del">Delete</button>
       </div></td></tr>`;
   }).join("");
-  if(all.length && !list.length) $("rows").innerHTML = `<tr><td colspan="6" class="empty">No invoices match “${esc(q)}”.</td></tr>`;
+  if(all.length && !list.length) $("rows").innerHTML = `<tr><td colspan="7" class="empty">No invoices match “${esc(q)}”.</td></tr>`;
   $("listCount").textContent = all.length;
 }
 $("search").addEventListener("input", renderList);
